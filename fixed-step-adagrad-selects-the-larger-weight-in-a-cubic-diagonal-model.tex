@@ -34,7 +34,10 @@ sum to $O(\log(1/s))$.
 
 On diagonal linear networks trained from a small initialization, gradient flow and gradient descent are known to
 select sparse interpolants, and the selected predictor is the minimizer of an explicit weighted $\ell_1$-type
-objective. Bartolomaeus and Rauhut~\cite{br} prove such a description for gradient descent and stochastic gradient
+objective. For two-layer networks with vanishing initialization the selection proceeds by incremental learning, as
+shown by Berthier~\cite{berthier} and by Pesme and Flammarion~\cite{pf}, and Even, Pesme, Gunasekar and
+Flammarion~\cite{epgf} describe how macroscopic step sizes change the selected interpolant for gradient descent and
+stochastic gradient descent. Bartolomaeus and Rauhut~\cite{br} prove such a description for gradient descent and stochastic gradient
 descent on deep diagonal networks, and in their concluding section~\cite[Section~7]{br} they name as a further direction
 to ``extend the analysis to gradient schemes which are used in practice such as AdaGrad and ADAM''. For adaptive methods
 the selected solution depends in general on the initialization and the step size: Gunasekar, Lee, Soudry and
@@ -268,6 +271,11 @@ and assumes full and sole scholarly responsibility.
 \end{tabular}
 
 \begin{thebibliography}{9}
+\bibitem{berthier} R.~Berthier, Incremental learning in diagonal linear networks, J. Mach. Learn. Res. 24 (2023), no.~171,
+1--26; arXiv:2208.14673.
+\bibitem{epgf} M.~Even, S.~Pesme, S.~Gunasekar and N.~Flammarion, (S)GD over diagonal linear networks: implicit
+regularisation, large stepsizes and edge of stability, arXiv:2302.08982, 2023.
+\bibitem{pf} S.~Pesme and N.~Flammarion, Saddle-to-saddle dynamics in diagonal linear networks, arXiv:2304.00488, 2023.
 \bibitem{br} W.~Bartolomaeus and H.~Rauhut, Implicit bias of (stochastic) gradient descent on deep linear diagonal
 networks, arXiv:2610.39717, 2026.
 \bibitem{glss} S.~Gunasekar, J.~Lee, D.~Soudry and N.~Srebro, Characterizing implicit bias in terms of optimization
