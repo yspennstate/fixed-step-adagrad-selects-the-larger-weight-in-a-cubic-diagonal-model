@@ -1,0 +1,285 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\title{Fixed-step AdaGrad selects the larger weight in a cubic diagonal model}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer
+Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Research done in partnership with Axia
+(BRAG Research Partnership).}}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Bartolomaeus and Rauhut describe the limits of gradient descent on deep diagonal linear networks and propose extending
+the analysis to adaptive methods such as AdaGrad. We treat the smallest case of this question: a depth-three diagonal
+model with one observation and two features of weights $1$ and $r>1$, trained by diagonal AdaGrad with a fixed
+regularizer $\varepsilon>0$ and a fixed step, from the initialization $(s,s)$. We prove that for every step below an
+explicit bound the iterates converge to an interpolating point, and that as $s\to0$ the second feature carries the
+whole prediction while the first parameter is asymptotic to $rs/(r-1)$. This is the selection made by gradient flow. The
+proof compares the reciprocals of the two coordinates, whose decrements differ from those of gradient flow by terms that
+sum to $O(\log(1/s))$.
+\end{abstract}
+
+\section{Introduction}
+
+On diagonal linear networks trained from a small initialization, gradient flow and gradient descent are known to
+select sparse interpolants, and the selected predictor is the minimizer of an explicit weighted $\ell_1$-type
+objective. Bartolomaeus and Rauhut~\cite{br} prove such a description for gradient descent and stochastic gradient
+descent on deep diagonal networks, and in their concluding section~\cite[Section~7]{br} they name as a further direction
+to ``extend the analysis to gradient schemes which are used in practice such as AdaGrad and ADAM''. For adaptive methods
+the selected solution depends in general on the initialization and the step size: Gunasekar, Lee, Soudry and
+Srebro~\cite[Section~3.3]{glss} observe this for AdaGrad on the squared loss and prove that it persists for strictly
+monotone losses on separable data. The implicit bias of AdaGrad has been described for separable linear classification
+by Qian and Qian~\cite{qq} and for the logistic loss on homogeneous networks by Wang, Meng, Chen and Liu~\cite{wmcl},
+and its convergence and solution selection in underdetermined linear regression are studied in the thesis of
+Rambidis~\cite{rambidis}. None of these works studies the limit of small initialization.
+
+We prove that, in the simplest such model, AdaGrad with a fixed step selects the same interpolant as gradient flow.
+Let $r>1$, put $(a_1,a_2)=(1,r)$, and define
+\[
+ F(u)=\frac12\Bigl(\sum_{i=1}^{2}a_i u_i^3-1\Bigr)^2
+ \qquad (u=(u_1,u_2)\in\mathbb R^2).
+\]
+This is the square loss of a depth-three diagonal network with tied factors, one observation with target $1$ and
+features of weights $1$ and $r$. For fixed $\varepsilon>0$ and step $\eta>0$ let $u_0=(s,s)$ and, for
+$t=0,1,\dots$ and $i=1,2$,
+\begin{equation}\label{eq:update}
+ g_{t,i}=(\nabla F(u_t))_i,\qquad
+ D_{t,i}=\Bigl(\varepsilon+\sum_{j=0}^{t}g_{j,i}^2\Bigr)^{1/2},
+ \qquad u_{t+1,i}=u_{t,i}-\eta\frac{g_{t,i}}{D_{t,i}}.
+\end{equation}
+
+\begin{theorem}\label{thm:main}
+Set $\eta_0=\sqrt{\varepsilon}/[72(1+r^2)]$. For every fixed $0<\eta<\eta_0$ and every $0<s<(1+r)^{-1/3}$, the
+sequence $u_t$ converges to a limit $u^*(s)$ with $(u_1^*(s))^3+r(u_2^*(s))^3=1$. Moreover,
+\[
+ \lim_{s\downarrow0}\frac{u_1^*(s)}{s}=\frac{r}{r-1},
+ \qquad
+ \lim_{s\downarrow0}\lim_{t\to\infty}\bigl(u_{t,1}^3,u_{t,2}^3\bigr)=(0,1/r).
+\]
+\end{theorem}
+
+In words: the feature with the larger weight wins, and the other parameter stays at the scale of the initialization,
+larger than it by the factor $r/(r-1)$. For gradient flow $\dot u_i=-\partial_iF(u)$ the same conclusion holds with
+no error term: writing $h=1-a_1u_1^3-a_2u_2^3$, one has $\frac{d}{dt}(1/u_i)=-3a_ih$, so
+$1/u_1-1/(ru_2)=(1-1/r)/s$ along the whole trajectory. AdaGrad divides each coordinate by its own accumulator
+$D_{t,i}$, and the two reciprocals no longer fall at proportional rates. Section~\ref{sec:comparison} shows that the
+discrepancy sums to $O(\log(1/s))$, which is negligible against $1/s$. For a fixed $s$, the identity \eqref{eq:balance} for $u^*(s)$
+contains $\eta$ and $\varepsilon$ through the error sums $E_1,E_2$; the limit as $s\to0$ does not. The regularizer is essential to the argument: it keeps $D_{t,i}$ between $\sqrt\varepsilon$ and
+$\sqrt\varepsilon+1/\eta$ (Lemma~\ref{lem:monotone}), so that during the selection AdaGrad behaves like gradient descent
+with coordinate steps close to $\eta/\sqrt\varepsilon$. Section~\ref{sec:open} lists what is open, starting with the
+case $\varepsilon\to0$. The symbols are collected in Appendix~\ref{app:notation}.
+
+\section{Monotonicity and the accumulated gradient}
+
+Write $q_t=\sum_{i=1}^{2}a_i u_{t,i}^3$ for the prediction, $h_t=1-q_t$ for the residual,
+$D_{-1,i}=\sqrt{\varepsilon}$, and $\Delta_{t,i}=u_{t+1,i}-u_{t,i}$. Differentiating the loss in
+\eqref{eq:update} gives
+\begin{equation}\label{eq:increment}
+ g_{t,i}=-3a_i h_t u_{t,i}^2,\qquad
+ \Delta_{t,i}=\frac{3\eta a_i h_t u_{t,i}^2}{D_{t,i}}.
+\end{equation}
+
+\begin{lemma}\label{lem:monotone}
+Under the hypotheses of Theorem~\ref{thm:main}, both coordinates increase from $s$, $0<h_t\le 1$ for every $t$, and
+\begin{equation}\label{eq:history}
+ 0\le D_{t,i}-\sqrt{\varepsilon}
+ \le \frac{a_i}{\eta}\bigl(u_{t+1,i}^3-s^3\bigr)
+ \le \frac1\eta .
+\end{equation}
+The limit $u^*(s)$ exists and interpolates.
+\end{lemma}
+
+\begin{proof}
+Initially both coordinates are positive and $q_0=(1+r)s^3<1$. Suppose this holds at time $t$. Then $u_{t,i}\le 1$
+because $a_i\ge1$. Equation \eqref{eq:increment} and $D_{t,i}\ge\sqrt{\varepsilon}$ imply
+$0<\Delta_{t,i}\le 3\eta a_i h_t/\sqrt{\varepsilon}<1$, since $3\eta r/\sqrt{\varepsilon}<r/[24(1+r^2)]<1$. Thus the
+interval from $u_{t,i}$ to $u_{t+1,i}$ lies in $[0,2]$, where the derivative of the cube is at most $12$, and
+\[
+ 0<q_{t+1}-q_t\le 12\sum_{i=1}^{2}a_i\Delta_{t,i}
+     \le \frac{36\eta(1+r^2)}{\sqrt{\varepsilon}}h_t
+     <\frac{h_t}{2}.
+\]
+So $h_{t+1}>h_t/2>0$, which completes the induction, and the increasing coordinates satisfy $u_{t,i}\le a_i^{-1/3}$.
+
+Rationalizing the increment of $D_{t,i}$ gives
+\[
+ D_{t,i}-D_{t-1,i}
+ =\frac{g_{t,i}^2}{D_{t,i}+D_{t-1,i}}
+ \le\frac{g_{t,i}^2}{D_{t,i}}
+ =\frac{|g_{t,i}|\Delta_{t,i}}{\eta}
+ \le\frac{a_i}{\eta}\bigl(u_{t+1,i}^3-u_{t,i}^3\bigr).
+\]
+The last inequality uses $h_t\le1$ and $3u_{t,i}^2\Delta_{t,i}\le u_{t+1,i}^3-u_{t,i}^3$, which holds because the cube
+is convex on $[0,\infty)$. Summation gives \eqref{eq:history}, and the last bound in \eqref{eq:history} is
+$a_iu_{t+1,i}^3\le q_{t+1}<1$. Monotonicity and boundedness give limits of both coordinates, and $h_t$ decreases to a
+limit $h_*\ge0$. If $h_*>0$, then \eqref{eq:increment} and \eqref{eq:history} give
+\[
+ \Delta_{t,i}\ge
+  \frac{3\eta a_i h_*s^2}{\sqrt{\varepsilon}+1/\eta}>0
+ \qquad\text{for every }t,
+\]
+contradicting the convergence of the coordinates. Hence $h_*=0$ and the limit interpolates.
+\end{proof}
+
+\section{Reciprocal comparison}\label{sec:comparison}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $s$ in the stated range and write $u_i^*=u_i^*(s)$. Since $u_{t,i}\ge s>0$, \eqref{eq:increment} gives the
+identity
+\begin{equation}\label{eq:reciprocal}
+ d_{t,i}:=\frac1{u_{t,i}}-\frac1{u_{t+1,i}}
+   =\frac{\Delta_{t,i}}{u_{t,i}u_{t+1,i}}
+   =\frac{3\eta a_i h_t}{D_{t,i}+3\eta a_i h_t u_{t,i}} .
+\end{equation}
+Put $H_t=3\eta h_t/\sqrt{\varepsilon}$, the value $d_{t,i}/a_i$ would take with $D_{t,i}=\sqrt\varepsilon$ and without
+the second term of the denominator, and set $e_{t,i}=H_t-d_{t,i}/a_i$. With
+$K=(r/\eta+3\eta r)/\sqrt{\varepsilon}$, the bound \eqref{eq:history}, $a_i\le r$ and $u_{t,i}\le u_{t+1,i}\le1$ give
+\[
+ 0\le e_{t,i}
+ =\frac{d_{t,i}}{a_i}\,
+    \frac{D_{t,i}-\sqrt{\varepsilon}+3\eta a_i h_t u_{t,i}}{\sqrt{\varepsilon}}
+ \le K\,\frac{d_{t,i}}{a_i}\,u_{t+1,i}
+  =\frac{K}{a_i}\,\frac{\Delta_{t,i}}{u_{t,i}}.
+\]
+For $z_{t,i}=\Delta_{t,i}/u_{t,i}$, equation \eqref{eq:increment} gives $0\le z_{t,i}\le 3\eta r/\sqrt{\varepsilon}<1$,
+and on $[0,1]$ one has $z\le2\log(1+z)$. Thus, for every positive integer $T$,
+\begin{equation}\label{eq:error}
+ 0\le\sum_{t=0}^{T-1}e_{t,i}
+ \le 2K\log\frac{u_{T,i}}{s}
+ \le 2K\log\frac1s .
+\end{equation}
+Let $E_i=\sum_{t=0}^{\infty}e_{t,i}$, which is finite by \eqref{eq:error}. Summing \eqref{eq:reciprocal} gives
+\[
+ \frac1{a_i}\Bigl(\frac1s-\frac1{u_{T,i}}\Bigr)
+  =\sum_{t=0}^{T-1}H_t-\sum_{t=0}^{T-1}e_{t,i}
+ \qquad(i=1,2),
+\]
+and the sum of $H_t$ is the same for both coordinates. Subtracting the two identities and letting $T\to\infty$ yields
+\begin{equation}\label{eq:balance}
+ \frac1{u_1^*}
+ = \Bigl(1-\frac1r\Bigr)\frac1s+\frac1{r u_2^*}+E_1-E_2.
+\end{equation}
+The right-hand side is at least $(1-1/r)/s-2K\log(1/s)$, which tends to $+\infty$ as $s\downarrow0$. Thus
+$u_1^*\to0$, and interpolation gives $u_2^*\to r^{-1/3}$. Multiplying \eqref{eq:balance} by $s$ and using
+\eqref{eq:error}, $s/u_1^*\to 1-1/r$, which is the first limit of the theorem. The second follows from $u_1^*\to0$ and
+$(u_1^*)^3+r(u_2^*)^3=1$.
+\end{proof}
+
+\begin{remark}\label{rem:flow}
+For gradient flow the identity \eqref{eq:balance} holds with $E_1=E_2=0$, as noted in the introduction, so the two
+methods have the same limit as $s\to0$. The proof gives the rate
+$|s/u_1^*-(1-1/r)|\le s/(ru_2^*)+2Ks\log(1/s)$, and for fixed $s$ the error term is large compared with the limit $1-1/r$ when $r$ is close to $1$; at $r=1$ the two
+coordinates stay equal and no selection takes place.
+\end{remark}
+
+\section{Open problems}\label{sec:open}
+
+\begin{enumerate}
+\item \emph{Vanishing regularizer.} Is the conclusion of Theorem~\ref{thm:main} true for $\varepsilon=0$, or along
+$\varepsilon\to0$ with $\eta/\sqrt\varepsilon$ fixed? With $\varepsilon=0$ the first step moves each coordinate by
+exactly $\eta$, whatever $s$ is, so the limit $s\to0$ starts from $(\eta,\eta)$ rather than from a small point. The
+proof uses $D_{t,i}\ge\sqrt\varepsilon$ twice, to keep $\Delta_{t,i}<1$ in Lemma~\ref{lem:monotone} and in the constant
+$K$ of \eqref{eq:error}, and both uses fail.
+\item \emph{Adam and RMSProp.} Does the same selection hold when the accumulator is an exponential moving average of
+the squared gradients? The bound \eqref{eq:history} rests on $D_{t,i}$ being nondecreasing and controlled by the
+growth of $u_{t+1,i}^3$; an average with forgetting is neither.
+\item \emph{More observations.} For data $X\in\mathbb R^{m\times n}$ with $m\ge2$, does fixed-step AdaGrad with a
+fixed $\varepsilon$ reach, as $s\to0$, the limit of gradient flow described in \cite{br}? With one observation the
+residual is a scalar and the term $H_t$ is common to all coordinates, which is what cancels in \eqref{eq:balance}. With
+several observations each coordinate sees its own combination of residuals, and no such cancellation is available.
+\item \emph{Larger steps.} Does the conclusion hold for every fixed $\eta$ for which the iterates converge? The bound
+$\eta_0$ is used only to prevent overshooting the interpolation set in Lemma~\ref{lem:monotone}. For larger steps the
+residual can change sign, the coordinates stop being monotone, and both \eqref{eq:history} and the reciprocal bookkeeping
+break down.
+\item \emph{Untied factors.} For the loss $(\sum_ia_ix_iy_iz_i-1)^2/2$, with three separate factors per feature and an
+AdaGrad accumulator for each, initialized at $s(c_1,c_2,c_3)$ with $c_1,c_2,c_3$ not all equal, does fixed-step AdaGrad
+select the same feature as gradient flow? (Equal initial factors stay equal, and each receives one third of the tied gradient, so the
+dynamics are those of Theorem~\ref{thm:main} with $\varepsilon$ replaced by $9\varepsilon$.) Gradient flow conserves $x_i^2-y_i^2$ and $y_i^2-z_i^2$, which ties the factors of a feature
+together. Unequal factors receive unequal gradients and hence unequal accumulators, so AdaGrad breaks these laws, and
+the single-coordinate reduction behind \eqref{eq:balance} is no longer available.
+\end{enumerate}
+
+\section*{Code and data availability}
+{\sloppy The script \texttt{check.py} (Python~3, standard library) runs the update \eqref{eq:update} in double precision
+for several values of $r$, $\varepsilon$ and $s$ with $\eta=0.95\,\eta_0$, and checks along each trajectory the history
+bound \eqref{eq:history}, the positivity of the residual, the identity \eqref{eq:reciprocal}, the balance identity behind
+\eqref{eq:balance} and the symmetry of the case $r=1$. Its output is \texttt{CHECK.log}. The script \texttt{verify.py}
+checks the structure of the \TeX{} source and, along six trajectories, the bound $e_{t,i}\le K d_{t,i}u_{t+1,i}/a_i$ at
+every step, and the summed bound \eqref{eq:error} and the balance identity at the last step; its output is
+\texttt{VERIFY.log}. All of
+these are distributed with the source files at \url{https://github.com/yspennstate/fixed-step-adagrad-selects-the-larger-weight-in-a-cubic-diagonal-model}.
+The work used Math Brain~\cite{MathBrainRepo}.\par}
+
+\section*{Acknowledgments}
+This work was done by multiple AI agents, Claude (Anthropic) and Codex (OpenAI), connected to Math
+Brain~\cite{MathBrainRepo} and working inside the Brain framework~\cite{BrainFramework}; see also the Math Brain
+paper~\cite{MathBrainPaper}.
+
+\section*{Funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's
+Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by the Simons
+Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs,
+by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19 and ISF Grant 4101/25), and by Axia
+through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its
+education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+This paper is part of a research project on AI systems working on open problems in mathematics. The author chose the
+project and its list of problems, from which the question of Bartolomaeus and Rauhut~\cite[Section~7]{br} was taken.
+An OpenAI Codex session wrote the proof and \texttt{check.py}. A second Codex session, given the manuscript and its claim
+as an auditor, checked every step. A Claude Opus 5.5 (Anthropic) session, which consulted a second Claude model acting as
+reviewer, checked the proof by hand, checked the cited statements against their sources, wrote \texttt{verify.py} and the
+present text and the open problems. The question is due to Bartolomaeus and
+Rauhut~\cite{br}; the new part is Theorem~\ref{thm:main}. No proof assistant was used. The human author directed and
+authorized the final release of this paper, stands behind every mathematical claim, citation and any remaining error,
+and assumes full and sole scholarly responsibility.
+
+\appendix
+\section{Notation}\label{app:notation}
+\begin{tabular}{p{0.32\linewidth}p{0.62\linewidth}}
+\toprule
+ Symbol & Meaning\\
+\midrule
+ $i,t,j,T$ & Coordinate index in $\{1,2\}$, iteration, summation index, finite horizon.\\
+ $r,a_i$ & Second feature weight, and the $i$th entry of $(1,r)$.\\
+ $u,u_t,u_i^*$ & Parameter vector, iterate at time $t$, limiting coordinate.\\
+ $s,F$ & Initialization scale and loss.\\
+ $\varepsilon,\eta,\eta_0$ & Accumulator regularizer, step, and step bound.\\
+ $q_t,h_t,h_*$ & Prediction, residual, and limiting residual.\\
+ $g_{t,i},D_{t,i},\Delta_{t,i}$ & Gradient coordinate, accumulator, parameter increment.\\
+ $d_{t,i},z_{t,i}$ & Reciprocal decrement and relative increment.\\
+ $H_t,e_{t,i},E_i,K$ & Common scaled residual, discrepancy, its sum, and its constant.\\
+\bottomrule
+\end{tabular}
+
+\begin{thebibliography}{9}
+\bibitem{br} W.~Bartolomaeus and H.~Rauhut, Implicit bias of (stochastic) gradient descent on deep linear diagonal
+networks, arXiv:2610.39717, 2026.
+\bibitem{glss} S.~Gunasekar, J.~Lee, D.~Soudry and N.~Srebro, Characterizing implicit bias in terms of optimization
+geometry, Proceedings of the 35th International Conference on Machine Learning, 2018; arXiv:1802.08246.
+\bibitem{qq} Q.~Qian and X.~Qian, The implicit bias of AdaGrad on separable data, arXiv:1906.03559, 2019.
+\bibitem{rambidis} A.~Rambidis, Algorithmic behaviours of Adagrad in underdetermined linear regression, thesis,
+University of Waterloo, 2023. \url{https://hdl.handle.net/10012/19752}
+\bibitem{wmcl} B.~Wang, Q.~Meng, W.~Chen and T.-Y.~Liu, The implicit bias for adaptive optimization algorithms on
+homogeneous neural networks, Proceedings of the 38th International Conference on Machine Learning, 2021;
+arXiv:2012.06244.
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026.
+\url{https://github.com/yspennstate/math-brain-public}
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research},
+October 2026. \url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24}
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026.
+\url{https://github.com/yspennstate/brain-framework-public}
+\end{thebibliography}
+\end{document}
