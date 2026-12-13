@@ -1,0 +1,14 @@
+Seed: none (deterministic).
+Sizes: 7 target runs with step cap 1200000; 1 prefix run with 2000 steps.
+Residual target for target runs: 1e-10.
+r=2 eps=4 s=0.02 eta=0.0052777778 steps=19571 residual=9.9978803e-11 u1/s=3.6285636 cube_pair=(0.0003822031,0.4998089) mode=target
+r=2 eps=4 s=0.005 eta=0.0052777778 steps=29055 residual=9.9928066e-11 u1/s=2.2559177 cube_pair=(1.435092e-06,0.49999928) mode=target
+r=2 eps=4 s=0.001 eta=0.0052777778 steps=79583 residual=9.9951714e-11 u1/s=2.0465001 cube_pair=(8.5710756e-09,0.5) mode=target
+r=4 eps=16 s=0.01 eta=0.0031045752 steps=40811 residual=9.9918185e-11 u1/s=1.449243 cube_pair=(3.0438527e-06,0.24999924) mode=target
+r=4 eps=16 s=0.002 eta=0.0031045752 steps=83762 residual=9.9980024e-11 u1/s=1.3550465 cube_pair=(1.9904562e-08,0.24999999) mode=target
+r=1.125 eps=1 s=0.003 eta=0.0058237548 steps=36194 residual=9.9973474e-11 u1/s=50.231563 cube_pair=(0.0034221089,0.88584701) mode=target
+r=1 eps=4 s=0.02 eta=0.013194444 steps=5501 residual=9.9602548e-11 u1/s=39.685026 cube_pair=(0.5,0.5) mode=target
+r=16 eps=0.000244141 s=0.001 eta=8.0219142e-07 steps=2000 residual=0.99999998 u1/s=1.0003081 cube_pair=(1.0009247e-09,1.0148619e-09) mode=prefix
+PASS: sampled history, residual, reciprocal, balance and symmetry checks.
+Peak process RSS: 10612 KiB.
+check rc=0
