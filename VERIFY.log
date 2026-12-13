@@ -8,4 +8,3 @@ r = 4.0, epsilon = 16.0: 1 - 1/r = 0.750000
   s = 0.01  steps = 40811    final residual = 9.99e-11  s/u_1 = 0.690015
   s = 0.005 steps = 51550    final residual = 1.00e-10  s/u_1 = 0.719973
 All trajectory checks passed.
-verify rc=0

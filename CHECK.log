@@ -11,4 +11,3 @@ r=1 eps=4 s=0.02 eta=0.013194444 steps=5501 residual=9.9602548e-11 u1/s=39.68502
 r=16 eps=0.000244141 s=0.001 eta=8.0219142e-07 steps=2000 residual=0.99999998 u1/s=1.0003081 cube_pair=(1.0009247e-09,1.0148619e-09) mode=prefix
 PASS: sampled history, residual, reciprocal, balance and symmetry checks.
 Peak process RSS: 10612 KiB.
-check rc=0
