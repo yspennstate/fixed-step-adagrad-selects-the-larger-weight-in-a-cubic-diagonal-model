@@ -7,7 +7,7 @@ Bartolomaeus and Rauhut describe the limits of gradient descent on deep diagonal
 ## Files
 
 - `fixed-step-adagrad-selects-the-larger-weight-in-a-cubic-diagonal-model.tex`, `fixed-step-adagrad-selects-the-larger-weight-in-a-cubic-diagonal-model.pdf`: the paper.
-- `check.py`: runs the AdaGrad update in double precision for several values of $r$, $\varepsilon$ and $s$ and checks the history bound, the residual, the reciprocal identity, the balance identity and the case $r=1$; output in `CHECK.log` (run as `python3 check.py --max-steps 1200000 --target 1e-10`).
-- `verify.py`: structural checks of the TeX source, and along six trajectories the bound on each discrepancy, the summed bound and the balance identity at every step; output in `VERIFY.log`.
+- `check.py`: runs the AdaGrad update in double precision for several values of $r$, $\varepsilon$ and $s$ and checks the history bound, the residual, the reciprocal identity, the balance identity and the case $r=1$; it writes its output to `CHECK.log` (run as `python3 check.py --max-steps 1200000 --target 1e-10`).
+- `verify.py`: structural checks of the TeX source, and along six trajectories the bound on each discrepancy at every step, and the summed bound and the balance identity at the last step; it writes its output to `VERIFY.log`.
 
 Both scripts need only Python 3 and its standard library.
