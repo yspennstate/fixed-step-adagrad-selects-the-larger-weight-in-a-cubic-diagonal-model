@@ -11,3 +11,5 @@ Bartolomaeus and Rauhut describe the limits of gradient descent on deep diagonal
 - `verify.py`: structural checks of the TeX source, and along six trajectories the bound on each discrepancy at every step, and the summed bound and the balance identity at the last step; output in `VERIFY.log`.
 
 Both scripts need only Python 3 and its standard library.
+
+Archived on Zenodo: https://doi.org/10.5281/zenodo.25142644 (all versions); current version https://doi.org/10.5281/zenodo.25159112
